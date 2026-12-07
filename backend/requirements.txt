@@ -1,0 +1,12 @@
+fastapi
+pydantic
+pymongo
+python-dotenv
+email-validator
+uvicorn
+pytz
+python-jose
+python-multipart
+pandas 
+openpyxl 
+xlrd

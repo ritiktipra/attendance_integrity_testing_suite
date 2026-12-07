@@ -1,0 +1,16 @@
+{
+  "info": {
+    "name": "Attendance Integrity – SmartPresence API",
+    "description": "Smoke and negative API checks for the SmartPresence FastAPI backend. Set baseUrl to the running backend URL.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://127.0.0.1:8000" }],
+  "item": [
+    { "name": "Health – API root", "request": { "method": "GET", "url": "{{baseUrl}}/" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('returns 200', () => pm.response.to.have.status(200));", "pm.test('root message is present', () => pm.expect(pm.response.json().message).to.eql('College Attendance Website'));"], "type": "text/javascript" } }] },
+    { "name": "OTP – invalid OTP is rejected", "request": { "method": "GET", "url": "{{baseUrl}}/student/check-otp/QA-INVALID-OTP" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('returns 404 for unknown OTP', () => pm.response.to.have.status(404));"], "type": "text/javascript" } }] },
+    { "name": "Student – unknown profile is rejected", "request": { "method": "GET", "url": "{{baseUrl}}/student/profile/999999" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('returns 404 for unknown student', () => pm.response.to.have.status(404));"], "type": "text/javascript" } }] },
+    { "name": "Student – invalid login is rejected", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"roll_no\": \"999999\",\n  \"dob\": \"1900-01-01\"\n}" }, "url": "{{baseUrl}}/login/student" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('returns 401 for invalid credentials', () => pm.response.to.have.status(401));"], "type": "text/javascript" } }] },
+    { "name": "Teacher – unknown attendance owner is rejected", "request": { "method": "GET", "url": "{{baseUrl}}/teacher/view-attendance/999999" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('returns 404 for unknown teacher', () => pm.response.to.have.status(404));"], "type": "text/javascript" } }] },
+    { "name": "Attendance – unknown student cannot mark attendance", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"roll_no\": \"999999\",\n  \"otp\": \"QA-INVALID-OTP\",\n  \"subject\": \"Data Structures\",\n  \"visitorId\": \"qa-test-device\",\n  \"lat\": 30.75,\n  \"lng\": 76.78\n}" }, "url": "{{baseUrl}}/student/markAttendance" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('returns 404 for unknown student', () => pm.response.to.have.status(404));"], "type": "text/javascript" } }] }
+  ]
+}
